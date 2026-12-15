@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VANTALINE — 5v5 Tactical Arena</title>
+  <meta name="description" content="VANTALINE is a free browser sci-fi team shooter. 5v5 rounds in a neon city at night." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230b0d14'/%3E%3Cpath d='M14 16 L32 50 L50 16' stroke='%2335d6ff' stroke-width='7' fill='none'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">
+    { "imports": { "three": "./lib/three/three.module.min.js", "three/addons/": "./lib/three/addons/" } }
+  </script>
+</head>
+<body>
+  <div id="view"></div>
+
+  <!-- ============ HUD ============ -->
+  <div id="hud" class="hidden">
+    <div id="speed-lines"></div>
+    <div class="hud-top">
+      <div class="team-side ally">
+        <div class="pips" id="pips-a"></div>
+        <div class="score" id="score-a">0</div>
+      </div>
+      <div class="center-clock">
+        <div class="round-no" id="round-no">ROUND 1</div>
+        <div class="timer" id="round-timer">0:45</div>
+        <div class="uplink-status" id="uplink-status"></div>
+        <div class="cap-bar"><div class="cap-fill" id="cap-fill"></div></div>
+      </div>
+      <div class="team-side enemy">
+        <div class="score" id="score-b">0</div>
+        <div class="pips" id="pips-b"></div>
+      </div>
+    </div>
+    <div class="prep-count" id="prep-count"></div>
+    <canvas id="minimap" width="190" height="190"></canvas>
+    <div id="killfeed"></div>
+    <div class="hud-health">
+      <img id="hud-agent-img" alt="" />
+      <div class="hp-block">
+        <div class="hud-agent-name" id="hud-agent-name">AGENT</div>
+        <div class="hp-row"><span id="hp-num">100</span><span class="hp-max">HP</span></div>
+        <div class="hp-bar"><div class="hp-ghost" id="hp-ghost"></div><div class="hp-fill" id="hp-fill"></div></div>
+      </div>
+    </div>
+    <div class="hud-ability" id="ability">
+      <svg class="ring" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" class="ring-bg"/><circle cx="32" cy="32" r="28" class="ring-fg" id="ability-ring"/></svg>
+      <div class="ability-icon" id="ability-icon"></div>
+      <div class="ability-cd" id="ability-cd"></div>
+      <div class="ability-key">Q</div>
+      <div class="ability-name" id="ability-name"></div>
+    </div>
+    <div class="hud-ammo">
+      <div class="ammo-row"><span id="ammo-num">30</span><span id="ammo-mag">/ 30</span></div>
+      <div class="weapon-name" id="weapon-name">WEAPON</div>
+      <div class="reload"><div id="reload-bar"></div><span>RELOADING</span></div>
+    </div>
+    <div id="crosshair"><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="d"></i></div>
+    <div id="hitmarker"><i></i><i></i><i></i><i></i></div>
+    <div id="dmg-ind"></div>
+    <div id="dmg-numbers"></div>
+    <div id="banner" class="banner"></div>
+    <div id="notify"></div>
+    <div id="killbanner"></div>
+    <div id="death"></div>
+    <div id="spectate"></div>
+    <div id="scope"><div class="scope-ring"></div><i class="h"></i><i class="v"></i></div>
+    <div id="scoreboard"></div>
+    <div class="hud-hint" id="hud-hint">WASD move · SHIFT sprint · CTRL slide · SPACE jump/wall-run · Q ability · R reload · TAB scores</div>
+  </div>
+
+  <div id="fps"></div>
+
+  <!-- ============ MENUS ============ -->
+  <div id="ui">
+    <section class="screen" id="screen-loading">
+      <div class="load-wrap">
+        <div class="logo big"><span class="logo-v">V</span>ANTALINE</div>
+        <div class="load-bar"><div id="load-fill"></div></div>
+        <div class="load-text" id="load-text">Initializing renderer…</div>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-main">
+      <div class="main-left">
+        <div class="logo"><span class="logo-v">V</span>ANTALINE</div>
+        <div class="tagline">5v5 TACTICAL ARENA · SEASON 01</div>
+        <nav class="main-nav">
+          <button class="nav-btn primary" data-go="agents"><span>PLAY</span><small>Uplink · 5v5 · First to 7</small></button>
+          <button class="nav-btn" data-go="roster"><span>AGENTS</span><small>Roster & abilities</small></button>
+          <button class="nav-btn needs-meta" data-go="armory"><span>ARMORY</span><small>Weapon & agent skins</small></button>
+          <button class="nav-btn needs-meta" data-go="career"><span>CAREER</span><small>Rank, stats & rewards</small></button>
+          <button class="nav-btn" data-go="settings"><span>SETTINGS</span><small>Controls · Graphics · Audio</small></button>
+        </nav>
+      </div>
+      <div class="main-right" id="main-right"></div>
+      <div class="main-foot">
+        <span>MAP · RAINLINE</span><span>Best with mouse & keyboard in Chrome</span>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-agents">
+      <header class="scr-head">
+        <button class="back" data-go="main">‹ BACK</button>
+        <div class="scr-title">SELECT AGENT</div>
+        <div class="diff" id="difficulty">
+          <span>BOTS</span>
+          <button data-diff="easy">EASY</button><button data-diff="normal">NORMAL</button><button data-diff="hard">HARD</button>
+        </div>
+      </header>
+      <div class="agent-select">
+        <div class="agent-hero" id="agent-hero"></div>
+        <div class="agent-grid" id="agent-grid"></div>
+      </div>
+      <footer class="scr-foot">
+        <div class="map-chip"><b>RAINLINE</b> · Uplink · 5v5 · First to 7 rounds</div>
+        <button class="cta" id="lock-in">LOCK IN</button>
+      </footer>
+    </section>
+
+    <section class="screen" id="screen-roster">
+      <header class="scr-head"><button class="back" data-go="main">‹ BACK</button><div class="scr-title">AGENTS</div></header>
+      <div class="roster" id="roster"></div>
+    </section>
+
+    <section class="screen" id="screen-armory">
+      <header class="scr-head"><button class="back" data-go="main">‹ BACK</button><div class="scr-title">ARMORY</div><div class="credits" id="armory-credits"></div></header>
+      <div class="armory" id="armory"></div>
+    </section>
+
+    <section class="screen" id="screen-career">
+      <header class="scr-head"><button class="back" data-go="main">‹ BACK</button><div class="scr-title">CAREER</div></header>
+      <div class="career" id="career"></div>
+    </section>
+
+    <section class="screen" id="screen-settings">
+      <header class="scr-head"><button class="back" data-go="back">‹ BACK</button><div class="scr-title">SETTINGS</div></header>
+      <div class="settings" id="settings"></div>
+    </section>
+
+    <section class="screen" id="screen-pause">
+      <div class="pause-box">
+        <div class="scr-title">PAUSED</div>
+        <button class="cta" id="resume">RESUME</button>
+        <button class="ghost" data-go="settings">SETTINGS</button>
+        <button class="ghost danger" id="leave">LEAVE MATCH</button>
+        <div class="pause-hint">Click RESUME to return to the fight</div>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-results">
+      <div class="results" id="results"></div>
+    </section>
+  </div>
+
+  <div id="click-to-play" class="hidden">CLICK TO PLAY</div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
