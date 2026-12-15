@@ -678,8 +678,8 @@ function buildUplink(scene, B, world) {
       core.rotation.x += dt * 0.5;
       inner.rotation.y -= dt * 2.5;
       core.position.y = inner.position.y = 2.2 + Math.sin(t * 1.5) * 0.12;
-      coreMat.color.copy(state.color).multiplyScalar(state.online ? 2.6 : 0.8);
-      innerMat.color.copy(state.color).multiplyScalar(state.online ? 6 : 1.2);
+      coreMat.color.copy(state.color).multiplyScalar(state.online ? 1.5 : 0.6);
+      innerMat.color.copy(state.color).multiplyScalar(state.online ? 2.4 : 0.9);
       ringMat.color.copy(state.color).multiplyScalar(state.online ? 3 : 0.8);
       progMat.uniforms.progress.value = state.progress;
       progMat.uniforms.color.value.copy(state.color);

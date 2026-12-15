@@ -284,7 +284,7 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px;
 .d-row img { width: 56px; height: 56px; object-fit: cover; object-position: top; }
 .d-name { font-size: 22px; font-weight: 600; }
 .d-agent, .d-hp { font-size: 12px; letter-spacing: 0.14em; color: var(--mute); }
-#spectate { position: absolute; bottom: 128px; left: 50%; transform: translateX(-50%); font-size: 14px; letter-spacing: 0.2em; color: #cfd6e4; opacity: 0; text-align: center; }
+#spectate { position: absolute; top: 128px; left: 50%; transform: translateX(-50%); font-size: 14px; letter-spacing: 0.2em; color: #cfd6e4; opacity: 0; text-align: center; }
 #spectate.show { opacity: 1; }
 #spectate b { color: var(--ally); }
 #spectate span { display: block; font-size: 10px; color: var(--dim); margin-top: 4px; }
