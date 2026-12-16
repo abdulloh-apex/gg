@@ -27,8 +27,12 @@ A browser 5v5 arena shooter set in a rain-soaked neon city at night. Built with 
 | --- | --- | --- | --- |
 | Kestrel | Skirmisher | Grapple Line | Wasp SMG |
 | Halden | Sentinel | Bulwark shield wall | Breaker shotgun |
+| Vesna | Infiltrator | Phase Step (9 m blink) | Lancer marksman rifle |
+| Orrin | Recon | Echo Pulse (reveals enemies) | Arbiter burst rifle |
+| Wren | Medic | Mend Field (team heal) | Corsair carbine |
+| Torq | Demolition | Arc Charge (grenade) | Hammer LMG |
 
-More agents, ranks, skins and a daily challenge are on the way.
+Ranks, skins and a daily challenge are on the way.
 
 ## Run locally
 Any static server works, for example:

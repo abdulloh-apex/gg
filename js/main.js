@@ -141,10 +141,10 @@ class App {
       agentLook: this.meta ? this.meta.equippedAgentLook(agentId) : null,
       ...extra,
     };
+    this.hud.show(true);
     this.match = new Match(this, opts);
     if (opts.autoplay) { this.match.player.bot = new BotBrain(this.match.player, this.match, 0.7); this.match.player.bot.onRoundStart(); }
     this.menus.hideAll();
-    this.hud.show(true);
     this.state = 'match';
     this.input.lock();
     const hint = document.querySelector('#hud-hint');
@@ -154,10 +154,11 @@ class App {
   }
 
   onLockChange(locked) {
-    document.querySelector('#click-to-play').classList.toggle('hidden', locked || this.state !== 'match' || this.menus.current !== null || params.has('autoplay'));
-    if (!locked && this.state === 'match' && !params.has('autoplay') && this.menus.current === null && !this.match.over) {
+    const auto = params.has('autoplay') || this.match?.player.bot;
+    if (!locked && this.state === 'match' && !auto && this.menus.current === null && !this.match.over) {
       this.menus.show('pause');
     }
+    document.querySelector('#click-to-play').classList.toggle('hidden', locked || this.state !== 'match' || this.menus.current !== null || !!auto);
   }
 
   resume() {

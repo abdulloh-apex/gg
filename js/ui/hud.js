@@ -45,7 +45,22 @@ export class HUD {
     el.textContent = val;
   }
 
-  show(on) { this.root.classList.toggle('hidden', !on); }
+  show(on) {
+    this.root.classList.toggle('hidden', !on);
+    this.reset();
+  }
+
+  // Clear everything transient so nothing leaks from one match into the next.
+  reset() {
+    this.cache = {};
+    const e = this.el;
+    for (const k of ['scope', 'death', 'spectate', 'banner', 'notify', 'killBanner', 'scoreboard']) e[k].classList.remove('show');
+    e.feed.innerHTML = ''; e.dmg.innerHTML = ''; e.numbers.innerHTML = '';
+    this.indicators = []; this.numbers = [];
+    this.damageFx = 0; this.healFx = 0; this._spec = null;
+    const gu = this.app.gfx.grade.uniforms;
+    gu.damage.value = 0; gu.desat.value = 0; gu.heal.value = 0; gu.speed.value = 0; gu.flash.value.set(0, 0, 0);
+  }
 
   bakeMinimap(world, bounds) {
     const S = 3.2; // px per meter
