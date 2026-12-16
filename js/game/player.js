@@ -1,6 +1,8 @@
 // Local player: input → intent, first-person camera, weapon viewmodel and its animations.
 import * as THREE from 'three';
-import { buildGun, buildArms, muzzleFlashTexture } from './weapons.js';
+import { buildGun, muzzleFlashTexture } from './weapons.js';
+import { buildFPArms } from './anatomy.js';
+import { getBodyMaterial } from './character.js';
 import { clamp, damp, lerp } from '../core/util.js';
 
 const _v = new THREE.Vector3();
@@ -15,7 +17,7 @@ export class PlayerController {
     this.vm = new THREE.Group();
     gfx.vmScene.add(this.vm);
     this.gun = buildGun(actor.weaponId, actor.weaponSkin);
-    this.arms = buildArms(actor.look);
+    this.arms = buildFPArms(actor.look, getBodyMaterial());
     this.gunHolder = new THREE.Group();
     this.gunHolder.add(this.gun.group, this.arms.group);
     this.vm.add(this.gunHolder);

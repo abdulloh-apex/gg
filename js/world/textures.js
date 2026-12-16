@@ -457,3 +457,43 @@ export function skinPattern(kind, a, b) {
     return tex(c);
   });
 }
+
+// Tileable fabric/skin detail normal map (linear). Woven twill + soft creases + fine grain.
+export function fabricNormal() {
+  return cached('fabricNormal', () => {
+    const S = 256;
+    const rng = mulberry32(77);
+    // tileable value noise
+    const grid = (n) => { const g = new Float32Array(n * n); for (let i = 0; i < g.length; i++) g[i] = rng(); return g; };
+    const g1 = grid(8), g2 = grid(32);
+    const vnoise = (g, n, x, y) => {
+      const fx = (x / S) * n, fy = (y / S) * n;
+      const x0 = Math.floor(fx), y0 = Math.floor(fy), tx = fx - x0, ty = fy - y0;
+      const sx = tx * tx * (3 - 2 * tx), sy = ty * ty * (3 - 2 * ty);
+      const at = (i, j) => g[((j % n + n) % n) * n + ((i % n + n) % n)];
+      const a = at(x0, y0), b = at(x0 + 1, y0), c = at(x0, y0 + 1), d = at(x0 + 1, y0 + 1);
+      return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy;
+    };
+    const H = new Float32Array(S * S);
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+      const twill = Math.sin(((x + y) / 16) * Math.PI * 2) * 0.5 + 0.5;
+      const cross = Math.sin((x / 8) * Math.PI * 2) * Math.sin((y / 8) * Math.PI * 2) * 0.25;
+      const crease = vnoise(g1, 8, x, y);
+      const grain = vnoise(g2, 32, x, y);
+      H[y * S + x] = twill * 0.35 + cross * 0.25 + crease * 1.6 + grain * 0.35 + (rng() - 0.5) * 0.08;
+    }
+    const [c, ctx] = canvas(S);
+    const img = ctx.createImageData(S, S);
+    const at = (x, y) => H[((y + S) % S) * S + ((x + S) % S)];
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+      const dx = (at(x + 1, y) - at(x - 1, y)) * 1.6, dy = (at(x, y + 1) - at(x, y - 1)) * 1.6;
+      const l = Math.hypot(dx, dy, 1);
+      const i = (y * S + x) * 4;
+      img.data[i] = (-dx / l * 0.5 + 0.5) * 255; img.data[i + 1] = (dy / l * 0.5 + 0.5) * 255; img.data[i + 2] = (1 / l * 0.5 + 0.5) * 255; img.data[i + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+    const t = tex(c, { srgb: false });
+    t.repeat.set(22, 22); // UVs are in meters: one tile every ~7 cm
+    return t;
+  });
+}
