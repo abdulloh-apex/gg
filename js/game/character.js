@@ -9,23 +9,32 @@ import { buildGeometries } from './agentModels.js';
 
 // One shared material for every agent: color comes from vertex colors; roughness, metalness and
 // fabric-detail strength from the per-vertex "rmd" attribute. A tiling normal map adds weave/grain.
-let bodyMaterial = null;
+// Team variants add a fresnel rim in the team color so enemies (red) and allies (blue) read at a
+// glance in the dark; the neutral variant (team undefined) is used for menus and first-person arms.
+const bodyMaterials = {};
 const emissiveMats = [];
-export function getBodyMaterial() {
-  if (bodyMaterial) return bodyMaterial;
-  bodyMaterial = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1, envMapIntensity: 1.1, normalMap: fabricNormal(), normalScale: new THREE.Vector2(0.55, 0.55) });
-  bodyMaterial.onBeforeCompile = (s) => {
+const RIM = { 0: [TEAM_COLORS[0], 0.5], 1: [TEAM_COLORS[1], 1.5] };
+export function getBodyMaterial(team) {
+  const key = team === 0 || team === 1 ? team : 'n';
+  if (bodyMaterials[key]) return bodyMaterials[key];
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1, envMapIntensity: 1.1, normalMap: fabricNormal(), normalScale: new THREE.Vector2(0.55, 0.55) });
+  const rim = RIM[key];
+  m.userData.rim = { value: rim ? rim[0].clone().multiplyScalar(rim[1]) : new THREE.Color(0) };
+  m.onBeforeCompile = (s) => {
+    s.uniforms.rimColor = m.userData.rim;
     s.vertexShader = s.vertexShader
       .replace('#include <common>', '#include <common>\nattribute vec3 rmd;\nvarying vec3 vRMD;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvRMD = rmd;');
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vRMD;')
+      .replace('#include <common>', '#include <common>\nvarying vec3 vRMD;\nuniform vec3 rimColor;')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vRMD.x;')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vRMD.y;')
-      .replace('mapN.xy *= normalScale;', 'mapN.xy *= normalScale * vRMD.z;');
+      .replace('mapN.xy *= normalScale;', 'mapN.xy *= normalScale * vRMD.z;')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nfloat rimF = 1.0 - clamp(dot(normalize(vViewPosition), nonPerturbedNormal), 0.0, 1.0);\ntotalEmissiveRadiance += rimColor * (rimF * rimF * rimF * 0.85 + 0.035);');
   };
-  bodyMaterial.customProgramCacheKey = () => 'agentBody2';
-  return bodyMaterial;
+  m.customProgramCacheKey = () => 'agentBody3';
+  bodyMaterials[key] = m;
+  return m;
 }
 export function getEmissiveMaterial(team) {
   if (!emissiveMats[team]) {
@@ -109,7 +118,7 @@ export class CharacterModel {
     this.bones = Object.fromEntries(bones.map((b) => [b.name, b]));
     this.group.add(bones[0]);
     const { body, glow } = buildGeometries(design, look);
-    this.body = new THREE.SkinnedMesh(body, getBodyMaterial());
+    this.body = new THREE.SkinnedMesh(body, getBodyMaterial(team));
     this.glow = new THREE.SkinnedMesh(glow, getEmissiveMaterial(team));
     this.reveal = new THREE.SkinnedMesh(body, getRevealMaterial(1 - team === 0 ? 0 : 1));
     for (const m of [this.body, this.glow, this.reveal]) {

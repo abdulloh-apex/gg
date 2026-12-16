@@ -1,6 +1,6 @@
 // Studio renders used by menus, HUD and the armory: agent portraits and weapon skin previews.
 import * as THREE from 'three';
-import { CharacterModel } from '../game/character.js';
+import { CharacterModel, getBodyMaterial } from '../game/character.js';
 import { buildGun } from '../game/weapons.js';
 import { AGENTS } from '../game/agents.js';
 
@@ -54,6 +54,7 @@ export function renderPortraits(gfx, ids, size = [360, 460], looks = {}) {
       const ag = AGENTS[id];
       scene.background = bgTexture(ag.color);
       const model = new CharacterModel(ag.design, looks[id] || ag.look, 0);
+      model.body.material = getBodyMaterial();
       const gun = buildGun(ag.weapon);
       model.attachGun(gun.group);
       model.group.rotation.y = Math.PI + 0.45;

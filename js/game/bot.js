@@ -32,7 +32,7 @@ export class BotBrain {
     // Approach the uplink from our own side of the pylon.
     const ups = nav.byTag('uplink').sort((i, j) => (nav.nodes[j].p.z - nav.nodes[i].p.z) * (this.a.team === 0 ? 1 : -1));
     this.goals = [laneNodes[0], ups[0]];
-    this.waitT = rand(0, 3);
+    this.waitT = rand(0, 1);
     this.lastPos.copy(this.a.pos);
   }
 

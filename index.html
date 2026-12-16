@@ -17,6 +17,7 @@
   <!-- ============ HUD ============ -->
   <div id="hud" class="hidden">
     <div id="speed-lines"></div>
+    <div id="scope"><div class="scope-ring"></div><i class="h"></i><i class="v"></i></div>
     <div class="hud-top">
       <div class="team-side ally">
         <div class="pips" id="pips-a"></div>
@@ -27,6 +28,7 @@
         <div class="timer" id="round-timer">0:45</div>
         <div class="uplink-status" id="uplink-status"></div>
         <div class="cap-bar"><div class="cap-fill" id="cap-fill"></div></div>
+        <div class="alive-row"><b class="ally" id="alive-a">5</b><span>ALIVE</span><b class="enemy" id="alive-b">5</b></div>
       </div>
       <div class="team-side enemy">
         <div class="score" id="score-b">0</div>
@@ -56,6 +58,11 @@
       <div class="weapon-name" id="weapon-name">WEAPON</div>
       <div class="reload"><div id="reload-bar"></div><span>RELOADING</span></div>
     </div>
+    <div id="tags"></div>
+    <div id="obj-marker"><div class="om-icon"><svg viewBox="0 0 40 40"><path d="M20 3 L37 20 L20 37 L3 20 Z" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M20 12 L28 20 L20 28 L12 20 Z" fill="currentColor"/></svg></div><div class="om-label"></div><div class="om-dist"></div></div>
+    <div id="objective-card"></div>
+    <div id="callout"></div>
+    <div id="score-pops"></div>
     <div id="crosshair"><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="d"></i></div>
     <div id="hitmarker"><i></i><i></i><i></i><i></i></div>
     <div id="dmg-ind"></div>
@@ -65,7 +72,6 @@
     <div id="killbanner"></div>
     <div id="death"></div>
     <div id="spectate"></div>
-    <div id="scope"><div class="scope-ring"></div><i class="h"></i><i class="v"></i></div>
     <div id="scoreboard"></div>
     <div class="hud-hint" id="hud-hint">WASD move · SHIFT sprint · CTRL slide · SPACE jump/wall-run · Q ability · R reload · TAB scores</div>
   </div>

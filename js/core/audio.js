@@ -321,6 +321,7 @@ const SOUNDS = {
   },
   win(a, o, t) { [523, 659, 784, 1046].forEach((f, i) => a._tone(o, t + i * 0.1, 0.7, { type: 'triangle', f0: f, f1: f, v: 0.15 })); },
   lose(a, o, t) { [392, 349, 311, 262].forEach((f, i) => a._tone(o, t + i * 0.14, 0.7, { type: 'triangle', f0: f, f1: f, v: 0.15 })); },
+  streak(a, o, t, p) { [659, 880, 1175, 1568].forEach((f, i) => a._tone(o, t + i * 0.055, 0.35, { type: 'triangle', f0: f * p, f1: f * p, v: 0.12 })); },
   beep(a, o, t, p) { a._tone(o, t, 0.08, { type: 'sine', f0: 1200 * p, f1: 1200 * p, v: 0.15 }); },
   alert(a, o, t) { a._tone(o, t, 0.15, { type: 'square', f0: 880, f1: 880, v: 0.06 }); a._tone(o, t + 0.18, 0.15, { type: 'square', f0: 1175, f1: 1175, v: 0.06 }); },
   hover(a, o, t) { a._tone(o, t, 0.04, { type: 'sine', f0: 1900, f1: 2100, v: 0.04 }); },

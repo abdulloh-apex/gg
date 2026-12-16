@@ -64,7 +64,8 @@ export class Menus {
         <div class="profile"><div><div class="pname">${escapeHtml(p.name)}</div><div class="lvl">${p.wins} WINS · ${p.matches} MATCHES · K/D ${kd}</div></div></div></div>`;
     }
     html += `<div class="card"><div class="card-label"><span>HOW TO PLAY</span><span>RAINLINE</span></div>
-      <div class="small" style="line-height:1.6">Wipe the enemy team or capture the central <b style="color:#fff">Uplink</b> (opens 10 s into each round). First to <b style="color:#fff">${RULES.winRounds} rounds</b> wins.</div>
+      <div class="small" style="line-height:1.6">Win a round by <b style="color:#ff6b80">eliminating all 5 enemies</b> (they glow red) <i>or</i> by standing on the <b style="color:#fff">Uplink</b> pad in the center for ${RULES.captureTime} s once it unlocks — follow the ◆ marker. First to <b style="color:#fff">${RULES.winRounds} rounds</b> wins.</div>
+      <div class="small" style="line-height:1.6;margin-top:8px">Bonus points for slide, wall-run and airborne kills, headshots, multi-kills and clutches.</div>
       <div class="small" style="line-height:1.7;margin-top:8px">WASD move · SHIFT sprint · CTRL slide · SPACE jump<br>Jump along a wall to <b style="color:#fff">wall-run</b> · Q ability · R reload · TAB scores</div></div>`;
     $('#main-right').innerHTML = html;
   }

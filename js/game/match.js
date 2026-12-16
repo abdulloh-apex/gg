@@ -8,7 +8,7 @@ import { AGENTS, BOT_NAMES } from './agents.js';
 import { TEAM_COLORS } from '../world/materials.js';
 import { shuffle, rand } from '../core/util.js';
 
-export const RULES = { winRounds: 7, prepTime: 4, roundTime: 45, uplinkDelay: 10, captureTime: 7, endTime: 3.6 };
+export const RULES = { winRounds: 7, prepTime: 4, roundTime: 50, uplinkDelay: 6, captureTime: 6, endTime: 3.4 };
 export const TEAM_NAMES = ['AZURE', 'CRIMSON'];
 
 const _d = new THREE.Vector3(), _p = new THREE.Vector3(), _hit = {};
@@ -84,7 +84,8 @@ export class Match {
     this.player.model.group.visible = false;
     this.pc.equipT = 0;
     this.spectateIdx = 0;
-    this.roundKills = { player: 0 };
+    this.roundKills = { player: 0, any: 0 };
+    this.clutch = 0;
     this.hud.roundStart(this);
   }
 
@@ -98,14 +99,14 @@ export class Match {
         this.timer = RULES.roundTime;
         this.map.setBarriers(false);
         this.sound('roundStart');
-        this.hud.banner('ROUND ' + this.round, 'FIGHT', null, 1.4);
+        this.hud.banner('ROUND ' + this.round, 'FIGHT', null, 1.2);
       }
     } else if (this.phase === 'live') {
       this.roundClock += dt;
       if (!this.uplinkOnline && this.roundClock >= RULES.uplinkDelay) {
         this.uplinkOnline = true;
         this.sound('alert');
-        this.hud.notify('UPLINK ONLINE', 'Capture the center to win the round');
+        this.hud.notify('UPLINK UNLOCKED', 'Follow the ◆ marker — hold the center pad to win');
       }
       if (this.uplinkOnline) this.updateCapture(dt);
       this.checkRoundEnd();
@@ -124,6 +125,10 @@ export class Match {
       a.update(dt, intent);
     }
     this.abilities.update(dt);
+    if (this.phase === 'live' && this.player.alive && !this.clutch && this.alive(this.player.team) === 1) {
+      const n = this.alive(1 - this.player.team);
+      if (n >= 2) { this.clutch = n; this.hud.notify('LAST ONE STANDING', `1 vs ${n} — win it for your team`); }
+    }
     // camera
     if (this.player.alive) {
       this.viewActor = this.player;
@@ -175,6 +180,15 @@ export class Match {
     }
     if (winner < 0) return;
     if (reason === 'UPLINK CAPTURED') for (const a of this.actors) if (a.alive && a.team === winner && a._onUplink) a.stats.captures++;
+    const P = this.player;
+    if (winner === P.team) {
+      this.hud.scorePop(30, 'ROUND WON', 'gold');
+      if (reason === 'UPLINK CAPTURED' && P.alive && P._onUplink) { P.stats.score += 100; this.hud.scorePop(100, 'UPLINK CAPTURED', 'gold'); }
+      if (this.clutch >= 2 && P.alive) {
+        P.stats.score += 100;
+        setTimeout(() => { if (!this.over) { this.hud.callout('CLUTCH', `1 vs ${this.clutch}`, 'gold'); this.sound('streak', null, 1.2, 0); } }, 400);
+      }
+    }
     this.scores[winner]++;
     this.roundWinner = winner;
     this.phase = 'end';
@@ -317,10 +331,13 @@ export class Match {
     }
     this.events.kills.push({ killer: killer?.name, victim: victim.name, headshot });
     this.hud.killfeed(killer, victim, headshot, weaponName);
-    if (killer === this.player && victim !== this.player) {
-      this.roundKills.player++;
-      this.sound('kill', null, 1, 0);
-      this.hud.killBanner(victim, headshot, this.roundKills.player);
+    const firstBlood = this.roundKills.any === 0 && killer && killer.team !== victim.team;
+    if (killer && killer.team !== victim.team) this.roundKills.any++;
+    if (killer && killer !== victim) killer.streak = (killer.streak || 0) + 1;
+    victim.streak = 0;
+    if (killer === this.player && victim !== this.player) this.rewardPlayerKill(victim, headshot, firstBlood);
+    else if (victim !== this.player) {
+      for (const [a, d] of victim.damageBy) if (a === this.player && killer !== this.player && d >= 30) this.hud.scorePop(50, 'ASSIST');
     }
     if (victim === this.player) {
       this.lastKiller = killer;
@@ -328,6 +345,34 @@ export class Match {
       this.pc.vm.visible = false;
     }
     this.sound('land', victim, 0.8);
+  }
+
+  rewardPlayerKill(victim, headshot, firstBlood) {
+    const P = this.player, H = this.hud;
+    const n = ++this.roundKills.player;
+    this.sound('kill', null, 1 + Math.min(4, n - 1) * 0.08, 0);
+    H.killBanner(victim, headshot, n);
+    H.scorePop(150, 'ELIMINATION');
+    if (headshot) H.scorePop(30, 'HEADSHOT', 'gold');
+    const moving = P.sliding || P.wallrun || P.grapple || !P.mover.onGround;
+    if (moving) { P.stats.score += 25; H.scorePop(25, P.wallrun ? 'WALL-RUN KILL' : P.sliding ? 'SLIDE KILL' : 'AIRBORNE KILL', 'move'); }
+    const dist = P.pos.distanceTo(victim.pos);
+    if (dist > 35) { P.stats.score += 20; H.scorePop(20, `LONG SHOT · ${Math.round(dist)}m`); }
+    if (firstBlood) { P.stats.score += 50; H.scorePop(50, 'FIRST BLOOD', 'gold'); }
+    if (P.hp < 25) { P.stats.score += 25; H.scorePop(25, 'CLOSE CALL'); }
+    // Callouts: multi-kill this round beats streak beats first blood.
+    const enemiesLeft = this.alive(1 - P.team);
+    const MULTI = [null, null, 'DOUBLE KILL', 'TRIPLE KILL', 'QUAD KILL', 'ACE'];
+    const STREAK = { 3: 'ON FIRE', 5: 'UNSTOPPABLE', 8: 'GODLIKE', 12: 'LEGENDARY' };
+    if (n >= 2) {
+      const ace = n >= 5;
+      H.callout(MULTI[Math.min(5, n)], ace ? 'You wiped the whole team' : `${enemiesLeft} enemies left`, ace ? 'gold' : 'hot');
+      this.sound('streak', null, 0.9 + n * 0.08, 0);
+      if (ace) { P.stats.score += 200; H.scorePop(200, 'ACE', 'gold'); }
+    } else if (STREAK[P.streak]) {
+      H.callout(STREAK[P.streak], `${P.streak} kills without dying`, 'hot');
+      this.sound('streak', null, 1, 0);
+    } else if (firstBlood) H.callout('FIRST BLOOD', '', 'red');
   }
 
   onAbility(actor, id) {
