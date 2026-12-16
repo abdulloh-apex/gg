@@ -63,10 +63,9 @@ export class Menus {
       html += `<div class="card"><div class="card-label"><span>OPERATIVE</span><span>LV ${p.level}</span></div>
         <div class="profile"><div><div class="pname">${escapeHtml(p.name)}</div><div class="lvl">${p.wins} WINS · ${p.matches} MATCHES · K/D ${kd}</div></div></div></div>`;
     }
-    html += `<div class="card"><div class="card-label"><span>HOW TO WIN</span><span>RAINLINE</span></div>
-      <div class="small" style="line-height:1.6">Eliminate the enemy team or capture the central <b style="color:#fff">Uplink</b> (opens 10 s into each round). First team to <b style="color:#fff">${RULES.winRounds} rounds</b> wins.</div></div>
-      <div class="card"><div class="card-label"><span>CONTROLS</span></div>
-      <div class="small" style="line-height:1.75">WASD move · Mouse aim/fire · RMB aim down sights<br>SHIFT sprint · CTRL slide (while sprinting) · SPACE jump<br>Jump along a wall while holding W to <b style="color:#fff">wall-run</b><br>Q ability · R reload · TAB scoreboard · ESC pause</div></div>`;
+    html += `<div class="card"><div class="card-label"><span>HOW TO PLAY</span><span>RAINLINE</span></div>
+      <div class="small" style="line-height:1.6">Wipe the enemy team or capture the central <b style="color:#fff">Uplink</b> (opens 10 s into each round). First to <b style="color:#fff">${RULES.winRounds} rounds</b> wins.</div>
+      <div class="small" style="line-height:1.7;margin-top:8px">WASD move · SHIFT sprint · CTRL slide · SPACE jump<br>Jump along a wall to <b style="color:#fff">wall-run</b> · Q ability · R reload · TAB scores</div></div>`;
     $('#main-right').innerHTML = html;
   }
 
@@ -145,6 +144,10 @@ export class Menus {
     }));
     $('#pname').addEventListener('change', (e) => { this.app.profile.name = e.target.value.trim().slice(0, 16) || 'Operative'; this.app.persist(); });
   }
+
+  render_armory() { this.app.meta?.renderArmory(); }
+
+  render_career() { this.app.meta?.renderCareer(); }
 
   render_results() {
     const m = this.app.lastMatch, res = this.app.lastResult;

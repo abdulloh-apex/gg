@@ -32,7 +32,13 @@ A browser 5v5 arena shooter set in a rain-soaked neon city at night. Built with 
 | Wren | Medic | Mend Field (team heal) | Corsair carbine |
 | Torq | Demolition | Arc Charge (grenade) | Hammer LMG |
 
-Ranks, skins and a daily challenge are on the way.
+## Progression
+- **Ranks**: Rookie, Operative, Specialist, Vanguard, Elite, Paragon (three divisions each), then Zenith. Wins earn rating points (more for top scores and on Hard); close losses cost less.
+- **Levels & credits**: every match pays XP and credits.
+- **Armory**: buy weapon skins and agent styles with credits. Some skins unlock only by reaching Vanguard or Paragon, or by a 7-day daily streak.
+- **Daily challenge**: a new challenge every day, with a streak counter.
+
+Progress is saved in your browser (localStorage).
 
 ## Run locally
 Any static server works, for example:
